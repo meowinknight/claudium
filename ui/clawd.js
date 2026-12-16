@@ -66,6 +66,7 @@ function drawClawd(r, mood, f, shades) {
       body({ y: up ? -0.67 : 0, eyes: up ? 'shut' : 'open', left: up ? -2.67 : 0, right: up ? -2.67 : 0 });
       break;
     }
+    case 'party':
     case 'cheer': {
       const y = -[0, 1.67, 2.67, 3, 2.67, 1.67, 0, 0][f % 8];
       body({ y, eyes: 'happy', left: y ? -2 : 0, right: y ? -2 : 0 });
@@ -102,8 +103,74 @@ function drawClawd(r, mood, f, shades) {
   }
 }
 
+// GIFs from the user's own clawd folder take over from the drawn frames when they are there.
+let GIFS = {};
+const GIF_FOR = { wave: 'waving', type: 'typing', sleep: 'sleeping', cheer: 'excited', party: 'celebrate', search: 'searching' };
+const GIF_IDLE = ['looking-around', 'swaying'];
+const GIF_FUN = ['coffee', 'music', 'wizard', 'chef', 'dancing', 'hula', 'sweep', 'sparkler', 'sneeze', 'stretch'];
+const pick = list => list[Math.floor(Math.random() * list.length)];
+const pause = ms => new Promise(r => setTimeout(r, ms));
+
+// Same interface as clawd(). He always stands still for a while between two animations.
+function gifClawd(mood, { scale = 3 } = {}) {
+  const el = document.createElement('canvas');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ctx = el.getContext('2d');
+  el.className = 'mascot gif';
+  el.width = 240;
+  el.height = 208;
+  el.style.width = 30 * scale + 'px'; // one of his cells is 8 GIF pixels
+  el.style.height = 26 * scale + 'px';
+  el.fun = false;
+  let run = 0, once = null, again = false, count = 0, seen = false;
+  const gone = () => { if (el.isConnected) seen = true; return seen && !el.isConnected; };
+
+  async function show(name, me, frames = Infinity) {
+    const decoder = new ImageDecoder({ data: GIFS[name], type: 'image/gif' });
+    try {
+      await decoder.tracks.ready;
+      const total = Math.min(frames, decoder.tracks.selectedTrack.frameCount);
+      let due = performance.now();
+      for (let i = 0; i < total; i++) {
+        const { image } = await decoder.decode({ frameIndex: i });
+        if (me !== run || gone()) return image.close();
+        ctx.drawImage(image, 0, 0);
+        due = Math.max(due + image.duration / 1000, performance.now());
+        image.close();
+        if (total > 1) await pause(due - performance.now());
+      }
+    } finally { decoder.close(); }
+  }
+  async function loop() {
+    const me = ++run;
+    while (me === run && !gone()) {
+      if (!once) {
+        await show(GIF_IDLE[0], me, 1); // its first frame is the plain standing pose
+        await pause(mood === 'idle' ? 3000 + Math.random() * 4000 : 1200);
+        while (document.hidden) await pause(500);
+        if (me !== run || gone()) return;
+      }
+      const name = once || (mood !== 'idle' ? mood : el.fun && ++count % 3 === 0 ? pick(GIF_FUN) : pick(GIF_IDLE));
+      if (GIFS[name] && !still) await show(name, me);
+      if (me !== run) return;
+      if (again) again = false; else once = null;
+    }
+  }
+  const start = () => loop().catch(e => console.error('Clawd GIF:', e.message));
+  const named = name => GIF_FOR[name] || name;
+  el.play = name => {
+    if (once === named(name)) again = true;
+    else { once = named(name); again = false; start(); }
+  };
+  el.rest = name => { if (mood !== named(name)) { mood = named(name); if (!once) start(); } };
+  mood = named(mood);
+  start();
+  return el;
+}
+
 // Returns a canvas that plays `mood` in a loop. el.play(mood, seconds) interrupts it once; el.rest(mood) changes the loop.
 function clawd(mood = 'idle', { scale = 3, shades = false } = {}) {
+  if (GIFS[GIF_IDLE[0]]) return gifClawd(mood, { scale });
   const el = document.createElement('canvas');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const dpr = devicePixelRatio;

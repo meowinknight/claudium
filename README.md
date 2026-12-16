@@ -29,6 +29,8 @@ npm start
 
 Base theme from [open-claude-ui](https://github.com/Caho1/open-claude-ui) (MIT). Headline font is Newsreader (OFL). Both licences are in `ui/vendor`.
 
-Clawd is Anthropic's mascot. The animations here are drawn from scratch in `ui/clawd.js`. The idea of giving him moods comes from [ClaudeNotch](https://github.com/CraftStick/ClaudeNotch); none of its code or artwork is used.
+Clawd is Anthropic's mascot. The animations here are drawn from scratch in `ui/clawd.js`. The idea of giving him moods comes from [ClaudeNotch](https://github.com/CraftStick/ClaudeNotch); none of its code or artwork is included.
+
+To use GIFs instead, put them in `%APPDATA%\Claudium\clawd` and restart. Claudium looks for ClaudeNotch's file names (`looking-around.gif`, `coffee.gif` and so on) and lets him rest between animations. Check that their licence allows your use.
 
 This is an unofficial project, not affiliated with or endorsed by Anthropic.

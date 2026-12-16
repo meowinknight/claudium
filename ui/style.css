@@ -231,5 +231,10 @@ webview.half.r { left: calc(50% + 1px); }
 .palette .mi { min-height: 34px; }
 .empty { padding: 18px 10px; color: var(--muted); }
 #toast { display: flex; align-items: center; gap: 4px; position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 80; padding: 7px 14px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--raised); box-shadow: var(--cds-shadow-popover); }
+.mascot.gif { mix-blend-mode: lighten; } /* the GIFs have a solid black background */
+.cwrap .mascot.gif { right: -2px; top: -72px; }
+#error .mascot.gif { margin-bottom: -20px; }
+#toast { overflow: clip; }
+#toast .mascot.gif { margin: -20px -8px -6px -18px; }
 #toast .mascot { margin: -8px 0 -3px -10px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

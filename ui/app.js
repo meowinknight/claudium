@@ -564,6 +564,7 @@ function renderHome() {
 function livePet(area, shades) {
   const pet = clawd('idle', { shades });
   let last = Date.now(), next = last + 9000;
+  pet.fun = true;
   const wake = () => { last = Date.now(); pet.rest('idle'); };
   pet.title = 'Clawd';
   pet.play('wave', 2);
@@ -572,11 +573,12 @@ function livePet(area, shades) {
   const timer = setInterval(() => {
     if (!pet.isConnected) return clearInterval(timer);
     const now = Date.now();
-    if (now - last > 60000) pet.rest('sleep');
-    else if (now > next && !pet.busy()) {
+    if (now - last > 180000) pet.rest('sleep');
+    else if (!pet.busy) return; // GIFs pace themselves
+    else if (pet.busy()) next = now + 10000 + Math.random() * 10000;
+    else if (now > next) {
       const [mood, seconds] = [['coffee', 8], ['dance', 6], ['stretch', 2], ['wave', 2]][Math.floor(Math.random() * 4)];
       pet.play(mood, seconds);
-      next = now + 14000 + Math.random() * 8000;
     }
   }, 1000);
   return pet;
@@ -989,7 +991,7 @@ claudium.on('open-tab', ({ url, background, from }) => {
 });
 claudium.on('download', d => {
   downloads.set(d.id, d);
-  if (d.status === 'completed') toast(`Downloaded ${d.name}`, 'cheer');
+  if (d.status === 'completed') toast(`Downloaded ${d.name}`, 'party');
   redrawSettings();
   render();
 });
@@ -1001,7 +1003,8 @@ claudium.on('ask', async ({ id, origin, permission, target }) => {
 });
 
 (async () => {
-  const { state, user } = await claudium.boot();
+  const { state, user, gifs } = await claudium.boot();
+  GIFS = gifs;
   if (state) {
     Object.assign(S.settings, state.settings);
     for (const k of ['groups', 'bookmarks', 'history']) if (Array.isArray(state[k])) S[k] = state[k];

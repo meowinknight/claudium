@@ -32,6 +32,15 @@ function save(name, data) {
   fs.writeFileSync(file(name + '.tmp'), JSON.stringify(data));
   fs.renameSync(file(name + '.tmp'), file(name));
 }
+// Clawd GIFs the user put in <profile>/clawd, by name. None ship with the app.
+function clawdGifs() {
+  try {
+    return Object.fromEntries(fs.readdirSync(file('clawd')).filter(n => n.endsWith('.gif')).map(n => [n.slice(0, -4), fs.readFileSync(file(path.join('clawd', n)))]));
+  } catch (e) {
+    if (e.code !== 'ENOENT') console.error('Clawd GIFs:', e.message);
+    return {};
+  }
+}
 let state = null;
 let perms = {};
 
@@ -139,7 +148,7 @@ const own = fn => (e, ...args) => {
   return fn(...args);
 };
 const handlers = {
-  boot: () => ({ state, user: os.userInfo().username }),
+  boot: () => ({ state, user: os.userInfo().username, gifs: clawdGifs() }),
   window: action => ({
     minimize: () => win.minimize(),
     maximize: () => win.isMaximized() ? win.unmaximize() : win.maximize(),
