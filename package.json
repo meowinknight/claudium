@@ -1,0 +1,41 @@
+{
+  "name": "claudium",
+  "productName": "Claudium",
+  "version": "1.2.0",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "dist": "electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "description": "Claudium web browser",
+  "author": "archby",
+  "build": {
+    "appId": "io.github.meowinknight.claudium",
+    "files": [
+      "main.js",
+      "preload.js",
+      "ui/**"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "include": "build/installer.nsh",
+      "installerSidebar": "build/installerSidebar.bmp",
+      "uninstallerSidebar": "build/installerSidebar.bmp",
+      "artifactName": "Claudium-Setup-${version}.${ext}"
+    }
+  }
+}
